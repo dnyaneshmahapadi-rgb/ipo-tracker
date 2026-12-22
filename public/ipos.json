@@ -1,0 +1,42 @@
+{
+  "lastUpdated": "2026-12-23T12:00:00Z",
+  "count": 2,
+  "ipos": [
+    {
+      "id": "SAMPLEMB",
+      "name": "Sample Mainboard Ltd.",
+      "type": "Mainboard",
+      "status": "Open",
+      "openDate": "2026-12-22",
+      "closeDate": "2026-12-24",
+      "priceBand": "₹420 - ₹445",
+      "lotSize": 33,
+      "subscription": {
+        "retail": 1.85,
+        "nii": 2.4,
+        "qib": 3.1,
+        "total": 2.45
+      },
+      "registrar": "KFin Technologies",
+      "allotmentUrl": "https://ris.kfintech.com/ipostatus/"
+    },
+    {
+      "id": "SAMPLESME",
+      "name": "Sample SME Infra Pvt. Ltd.",
+      "type": "SME",
+      "status": "Upcoming",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "priceBand": "₹110 - ₹118",
+      "lotSize": 1200,
+      "subscription": {
+        "retail": null,
+        "nii": null,
+        "qib": null,
+        "total": null
+      },
+      "registrar": "MUFG Intime (Link Intime)",
+      "allotmentUrl": "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"
+    }
+  ]
+}
