@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IPO Tracker v1</title>
+  <style>
+    :root {
+      --bg: #0b1324;
+      --card: #13203b;
+      --text: #f3f6fc;
+      --muted: #9fb0cc;
+      --gold: #e5b84b;
+      --border: rgba(255, 255, 255, 0.12);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .name { font-weight: 700; font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--gold);
+    }
+    .badge.open { color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .rows { margin-top: 12px; font-size: 0.92rem; display: grid; gap: 6px; color: var(--muted); }
+    .rows strong { color: var(--text); font-weight: 600; }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .error {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 14px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>IPO Tracker v1</h1>
+        <div class="meta" id="updated">Loading data…</div>
+      </div>
+      <div class="meta" id="count"></div>
+    </header>
+    <main class="grid" id="list"></main>
+  </div>
+
+  <script>
+    function fmtSub(v) {
+      return v === null || v === undefined ? "—" : `${v}x`;
+    }
+
+    async function loadIpos() {
+      const list = document.getElementById("list");
+      const updated = document.getElementById("updated");
+      const count = document.getElementById("count");
+
+      try {
+        // cache: "no-store" reduces stale browser caching after updates
+        const res = await fetch("./public/ipos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        updated.textContent = data.lastUpdated
+          ? `Last updated: ${new Date(data.lastUpdated).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST`
+          : "Last updated: Not set";
+        count.textContent = `${(data.ipos || []).length} IPOs`;
+
+        if (!Array.isArray(data.ipos) || data.ipos.length === 0) {
+          list.innerHTML = `<div class="error">No IPOs in <code>public/ipos.json</code> yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = data.ipos.map((ipo) => {
+          const isOpen = String(ipo.status).toLowerCase() === "open";
+          const sub = ipo.subscription || {};
+          return `
+            <article class="card">
+              <div class="top">
+                <div class="name">${ipo.name}</div>
+                <span class="badge ${isOpen ? "open" : ""}">${ipo.status}</span>
+              </div>
+              <div class="rows">
+                <div>Type: <strong>${ipo.type}</strong> · Lot: <strong>${ipo.lotSize}</strong></div>
+                <div>Price Band: <strong>${ipo.priceBand}</strong></div>
+                <div>Dates: <strong>${ipo.openDate}</strong> → <strong>${ipo.closeDate}</strong></div>
+                <div>Sub (R / NII / QIB / Tot): <strong>${fmtSub(sub.retail)} / ${fmtSub(sub.nii)} / ${fmtSub(sub.qib)} / ${fmtSub(sub.total)}</strong></div>
+                <div>Registrar: ${ipo.allotmentUrl ? `<a href="${ipo.allotmentUrl}" target="_blank" rel="noopener">${ipo.registrar || "Check status"}</a>` : (ipo.registrar || "—")}</div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        updated.textContent = "Could not load data";
+        list.innerHTML = `<div class="error">Failed to load <code>./public/ipos.json</code> (${err.message}). Confirm the file exists and is valid JSON.</div>`;
+      }
+    }
+
+    loadIpos();
+  </script>
+</body>
+</html>
